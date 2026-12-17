@@ -12,7 +12,7 @@ Videos are the proof of attendance; tickets are evidence, not the source of trut
 - `data/tickets.json` — 87 Gmail ticket purchases 2014–2026 with status (bought/sold/cancelled), friend transfers in notes.
 - `data/shows.json` — nights → sets → clips (`scripts/cluster.py`); `data/not-shows.json` — evening clusters rejected.
 - `data/setlist-cache.json`, `data/geo-cache.json` — API caches.
-- `.env` — `SETLISTFM_KEY` (2 req/s, 1440/day).
+- `.env` — `SETLISTFM_KEY` (2 req/s, 1440/day), `ICLOUD_USER` (Apple ID for `scripts/download.py`).
 
 ## Pipeline
 1. Nights: clips split on 3h gaps, evening only, venue = ticket venue or OSM music venue near GPS median.
