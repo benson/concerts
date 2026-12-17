@@ -1,5 +1,9 @@
-"""Per-night evidence bundle for the resolver agents -> data/nights/<date>/{evidence.json, set<N>.jpg}."""
-import json, subprocess
+"""Per-night evidence bundle for the resolver agents -> data/nights/<date>/{evidence.json, set<N>.jpg}.
+
+Only writes nights that have no evidence.json yet, or whose clips changed since it was written.
+--all rewrites every night.
+"""
+import json, subprocess, sys
 from pathlib import Path
 
 import numpy as np
@@ -41,11 +45,16 @@ def main():
     aud = dict(np.load(DATA / "embeddings" / "clap.npz"))
     tickets = json.loads((DATA / "tickets.json").read_text())
 
-    seen = {}
+    seen, written = {}, 0
     for s in shows:
         seen[s["date"]] = seen.get(s["date"], 0) + 1
         s["night_id"] = s["date"] if seen[s["date"]] == 1 else f'{s["date"]}-{seen[s["date"]]}'
         d = NIGHTS / s["night_id"]
+        if "--all" not in sys.argv and (d / "evidence.json").exists():
+            old = json.loads((d / "evidence.json").read_text(encoding="utf-8"))
+            if sorted(c["path"] for st in old["sets"] for c in st["clips"]) == sorted(c for st in s["sets"] for c in st["clips"]):
+                continue
+        written += 1
         d.mkdir(parents=True, exist_ok=True)
         sets = []
         for i, st in enumerate(s["sets"]):
@@ -75,7 +84,7 @@ def main():
             "set_audio_similarity": sim,
         }
         (d / "evidence.json").write_text(json.dumps(ev, indent=1, ensure_ascii=False), encoding="utf-8")
-    print(len(shows), "nights written to", NIGHTS)
+    print(f"{written} of {len(shows)} nights written to", NIGHTS)
 
 
 if __name__ == "__main__":
